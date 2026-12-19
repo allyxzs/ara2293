@@ -1,0 +1,51 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>ARA 2293</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:4vw;background:#171629;color:#fff8e9;font:18px/1.5 system-ui;overflow-wrap:anywhere}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}b{letter-spacing:.17em;font: bold 16px monospace}
+button,a,select,input,textarea{background:transparent;color:inherit;border:1px solid;border-radius:28px;padding:12px;font:inherit;max-width:100%;cursor:pointer}option{color:black;background:white}textarea,input{width:100%;cursor:text;margin:12px 0}button:hover,a:hover,.on{background:#fff8e9;color:#171629}
+h1{font: bold clamp(31px,5vw,65px) monospace;margin:.2em 0;line-height:1}h2{font-size:1.25em}svg{width:100%;height:115px;display:block;color:#79ebd9}article{padding:clamp(15px,4vw,45px);border-top:3px solid #79ebd9;background:#79ebd915;border-radius:28px}
+main{display:grid;gap:20px;}section{min-width:0}a{display:block;text-decoration:none;margin:6px 0}p{max-width:55ch}button{margin:4px}small{display:block;margin:14px 0}output{font-weight:bold} @media(max-width:660px){main{display:block}article{margin-top:16px}}
+</style>
+<header><b>ARA / 2293</b><select aria-label="Language" id="lang"><option>English</option><option>Português</option><option>Español</option></select></header>
+<main><section id="hero"></section><section id="desk"></section></main>
+<script>
+const data=[["Acoustics", "Music teacher", "Reflections prolong sound in a room", "Sabine studied reverberation in the 1890s", "Clap once in an empty room", "Compare the decay in a furnished room"], ["Acústica", "Professor de música", "Reflexões prolongam o som na sala", "Sabine estudou reverberação na década de 1890", "Bata uma palma numa sala vazia", "Compare o decaimento numa sala mobiliada"], ["Acústica", "Profesor de música", "Las reflexiones prolongan el sonido en la sala", "Sabine estudió la reverberación en la década de 1890", "Da una palmada en una sala vacía", "Compara el decaimiento en una sala amueblada"]], role=3,key='ara2293', $=id=>document.getElementById(id)
+function get(k){try{return localStorage.getItem(k)||''}catch{return ''}}
+function save(k,v){try{localStorage.setItem(k,v)}catch{$('msg').textContent='⚠ '+t('Storage unavailable','Armazenamento indisponível','Almacenamiento no disponible')}}
+let l=+get('musicLang')||0,step=0,ctx,beat=0,pattern=[1,0,1,0,1,1,0,0],timer
+const t=(...a)=>a[l]
+function tone(f,w='sine'){
+ctx ||= new AudioContext()
+ctx.resume()
+let o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime
+o.frequency.value=f;o.type=w;o.connect(g).connect(ctx.destination)
+g.gain.value=.075;g.gain.exponentialRampToValueAtTime(.0001,s+.38);o.start();o.stop(s+.4)
+}
+function render(){
+clearInterval(timer)
+$('lang').selectedIndex=l;document.documentElement.lang=['en','pt-BR','es'][l]
+const [title,name,idea,history,a,b]=data[l]
+$('hero').innerHTML='<small>'+name+'</small><h1>'+title+'</h1><svg viewBox="0 0 400 120" fill="currentColor"><rect x="0" y="49" width="15" height="61" rx="7"/><rect x="20" y="59" width="15" height="51" rx="7"/><rect x="40" y="54" width="15" height="56" rx="7"/><rect x="60" y="54" width="15" height="56" rx="7"/><rect x="80" y="60" width="15" height="50" rx="7"/><rect x="100" y="49" width="15" height="61" rx="7"/><rect x="120" y="65" width="15" height="45" rx="7"/><rect x="140" y="44" width="15" height="66" rx="7"/><rect x="160" y="70" width="15" height="40" rx="7"/><rect x="180" y="39" width="15" height="71" rx="7"/><rect x="200" y="74" width="15" height="36" rx="7"/><rect x="220" y="34" width="15" height="76" rx="7"/><rect x="240" y="79" width="15" height="31" rx="7"/><rect x="260" y="30" width="15" height="80" rx="7"/><rect x="280" y="83" width="15" height="27" rx="7"/><rect x="300" y="26" width="15" height="84" rx="7"/><rect x="320" y="87" width="15" height="23" rx="7"/><rect x="340" y="22" width="15" height="88" rx="7"/><rect x="360" y="90" width="15" height="20" rx="7"/><rect x="380" y="19" width="15" height="91" rx="7"/></svg><div id="msg"></div>'
+const d=$('desk'),btn=(s,fn)=>'<button onclick="'+fn+'">'+s+'</button>',note=t('My notes · saved on this device','Minhas notas · salvas neste aparelho','Mis notas · guardadas en este dispositivo'),field='<label>'+note+'<textarea id="memo" rows=3 oninput="save(key,this.value)"></textarea></label>'
+if(role===5){
+d.innerHTML='<input type=search id=q><div id=list></div>'
+$('q').placeholder=t('Filter by topic or role','Filtrar por tema ou função','Filtrar por tema o función')
+const filter=()=>{$('list').innerHTML=idea.map((v,i)=>v.toLowerCase().includes($('q').value.toLowerCase())?'<a href="https://github.com/allyxzs/ara'+(2200+i)+'">'+(2200+i)+' · '+v+'</a>':'').join('')||t('No matches','Sem resultados','Sin resultados')}
+$('q').oninput=filter;filter();return}
+const sound=btn('▶  Sine / ∿',"tone(330)")+btn("▶  ▥","tone(330,'square')")
+const play=2293>=2235&&2293<=2239?sound.replace('Sine',t('Sine','Senoidal','Senoidal')).replace('▥',t('Square','Quadrada','Cuadrada')):''
+let body=''
+if(role===0)body='<h2>'+idea+'</h2><p>'+[a,b][step]+'</p>'+play+btn(step?t('Repeat','Repetir','Repetir'):t('Try a variation','Tentar uma variação','Probar una variación'),'step=1-step;render()')
+if(role===1)body='<h2>'+idea+'</h2><details><summary>'+t('Context','Contexto','Contexto')+'</summary>'+history+'</details><p>'+a+'. '+b+'.</p>'+field+btn(t('Export study','Exportar estudo','Exportar estudio'),'downloadStudy()')
+if(role===2)body='<small>01 / 02</small><h2>'+history+'</h2><hr><small>02 / 02</small><p>'+idea+'</p>'+field
+if(role===3)body='<progress max=3 value='+step+'></progress><h2>'+[idea,a,b,t('Lesson complete','Aula concluída','Lección completada')][step]+'</h2>'+play+'<nav>'+btn('←','step=Math.max(0,step-1);render()')+btn(step===3?'↺':t('Done','Feito','Listo')+' →','step=(step+1)%4;render()')+'</nav>'
+if(role===4)body='<h2>'+idea+'</h2><p>'+a+'. '+b+'.</p>'+play+'<small>'+t('Tap squares to change the backing rhythm','Toque nos quadrados para mudar o acompanhamento','Toca los cuadros para cambiar el acompañamiento')+'</small>'+pattern.map((x,i)=>btn(x?'●':'○','pattern['+i+']^=1;render()')).join('')+'<p><output id=bpm>90</output> BPM<input aria-label=BPM type=range min=45 max=160 value=90 oninput="bpm.value=this.value;clearInterval(timer)"></p>'+btn('▶','loop()')+btn('■','clearInterval(timer)')
+d.innerHTML='<article>'+body+'</article>'
+if($('memo'))$('memo').value=get(key)
+}
+function downloadStudy(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data[l].join('\n')+'\n'+$('memo').value]));a.download=key+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function loop(){clearInterval(timer);beat=0;function tick(){if(pattern[beat])tone(beat%2?660:330);beat=(beat+1)%8}tick();timer=setInterval(tick,30000/Number($('bpm').value))}
+$('lang').onchange=e=>{l=e.target.selectedIndex;render();save('musicLang',l)}
+render()
+</script></html>
